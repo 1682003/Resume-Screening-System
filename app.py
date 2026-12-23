@@ -7,14 +7,20 @@
 
 import streamlit as st
 import pickle
+import gzip
+from pathlib import Path
 import docx  # Extract text from Word file
 import PyPDF2  # Extract text from PDF
 import re
 
 # Load pre-trained model and TF-IDF vectorizer (ensure these are saved earlier)
-svc_model = pickle.load(open('clf.pkl', 'rb'))  # Example file name, adjust as needed
-tfidf = pickle.load(open('tfidf.pkl', 'rb'))  # Example file name, adjust as needed
-le = pickle.load(open('encoder.pkl', 'rb'))  # Example file name, adjust as needed
+BASE_DIR = Path(__file__).resolve().parent
+with gzip.open(BASE_DIR / 'clf.pkl.gz', 'rb') as model_file:
+    svc_model = pickle.load(model_file)
+with (BASE_DIR / 'tfidf.pkl').open('rb') as vectorizer_file:
+    tfidf = pickle.load(vectorizer_file)
+with (BASE_DIR / 'encoder.pkl').open('rb') as encoder_file:
+    le = pickle.load(encoder_file)
 print("TF-IDF features:", len(tfidf.get_feature_names_out()))
 print("SVC expected features:", svc_model.n_features_in_)
 
